@@ -119,7 +119,7 @@ const hero = $('.hero'), title = $('.hero__title'), pics = $$('[data-par]');
 const film = $('#film'), fFrame = $('#filmFrame'), fVid = $('#filmVid'), fBtn = $('#filmToggle');
 const mobile = matchMedia('(max-width:900px)');
 let fUser = reduce ? 'paused' : null, fLoaded = false;
-function filmLoad() { if (fLoaded) return; fLoaded = true; fVid.src = mobile.matches ? 'video/roche-film-720.mp4' : 'video/roche-film.mp4'; fVid.preload = 'auto'; }
+function filmLoad() { if (fLoaded) return; fLoaded = true; fVid.src = mobile.matches ? 'video/film-sound-720.mp4' : 'video/film-sound.mp4'; fVid.preload = 'auto'; }
 function filmUI() { const p = fVid.paused; fBtn.setAttribute('aria-pressed', String(p)); fBtn.querySelector('.film__lbl').textContent = p ? 'Play film' : 'Pause film'; }
 fBtn.addEventListener('click', () => { filmLoad(); if (fVid.paused) { fUser = null; fVid.play().catch(() => {}); } else { fUser = 'paused'; fVid.pause(); } });
 fVid.addEventListener('play', filmUI); fVid.addEventListener('pause', filmUI);
