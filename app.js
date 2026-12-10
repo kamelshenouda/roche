@@ -8,7 +8,8 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const wide = () => innerWidth > 900;
-const img = (f, small) => `img/${f}${small ? '-s' : ''}.jpg`;
+const img = (f, small) => `img/${f}${small ? '-s' : ''}.webp`;
+const ss = (f, w, sizes) => `srcset="${img(f, true)} ${Math.min(900, w)}w, ${img(f)} ${w}w" sizes="${sizes}" decoding="async"`;
 const dims = (p, f) => (p.imgs.find(m => m[0] === f) || [f, 1600, 1100]);
 const kind = p => ({ Residential: 'Villa', Retail: 'Retail', 'F&B': 'Restaurant', Fitness: 'Gym', Education: 'School', Automotive: 'Showroom', Hospitality: 'Hospitality', Commercial: 'Commercial' })[p.sector] || p.sector;
 const typeLine = p => [p.name.includes('Apartment') ? 'Apartment' : kind(p), p.loc].filter(Boolean).join('  ·  ');
@@ -21,6 +22,7 @@ const FEAT = [
   { id: 'big-olivo', main: 'big-olivo-7', side: ['big-olivo-2', 'big-olivo-10'] },
   { id: 'olivo-zamalek', main: 'olivo-zamalek-4', side: ['olivo-zamalek-2', 'olivo-zamalek-3'] }
 ];
+const HS = '(max-width:900px) 300px, 100vw';
 const SLIDES = [['ancient-sands', 'ancient-sands-4'], ['merbey', 'merbey-4'], ['el-rehab', 'el-rehab-7'], ['big-olivo', 'big-olivo-7'], ['dina-saad', 'dina-saad-10']];
 
 /* ---------- intro ---------- */
@@ -51,12 +53,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && menu.classList.cont
 
 /* ---------- hero slideshow ---------- */
 const slidesEl = $('#slides'), bars = $('#bars');
-slidesEl.innerHTML = SLIDES.map(([id, f], i) => { const d = dims(byId[id], f); return `<figure class="${i ? '' : 'on'}"><img src="${img(f)}" alt="${esc(byId[id].name)}" width="${d[1]}" height="${d[2]}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></figure>`; }).join('');
+slidesEl.innerHTML = SLIDES.map(([id, f], i) => { const d = dims(byId[id], f); return `<figure class="${i ? '' : 'on'}"><img ${i ? 'data-' : ''}src="${img(f)}" ${(i ? ss(f, d[1], HS).replace('srcset=', 'data-srcset=') : ss(f, d[1], HS))} alt="${esc(byId[id].name)}" width="${d[1]}" height="${d[2]}" ${i ? '' : 'fetchpriority="high"'}></figure>`; }).join('');
 bars.innerHTML = SLIDES.map(([id], i) => `<button type="button" aria-label="Show ${esc(byId[id].name)}" class="${i ? '' : 'on'}"><i></i></button>`).join('');
 let slide = 0, timer = null;
+function loadSlide(k) { const im = slidesEl.children[k]?.firstElementChild; if (im && im.dataset.src) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; delete im.dataset.src; } }
 function showSlide(n) {
   const figs = slidesEl.children, bs = bars.children;
   slide = (n + SLIDES.length) % SLIDES.length;
+  [slide, (slide + 1) % SLIDES.length].forEach(loadSlide);
   [...figs].forEach((f, i) => f.classList.toggle('on', i === slide));
   [...bs].forEach((b, i) => { b.classList.remove('on', 'done'); if (i < slide) b.classList.add('done'); });
   void bs[slide].offsetWidth; bs[slide].classList.add('on');
@@ -71,19 +75,21 @@ showSlide(0);
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else showSlide(slide); });
 
 /* ---------- featured spreads ---------- */
+function spreads0() { return document.getElementById('featured'); }
 const track = $('#track');
 track.insertAdjacentHTML('beforeend', FEAT.map(f => {
   const p = byId[f.id], m = dims(p, f.main);
   return `<article class="spread"><div class="sp">
-    <button type="button" class="sp__main" data-open="${p.id}" aria-label="Open ${esc(p.name)}"><img loading="lazy" src="${img(f.main)}" alt="" width="${m[1]}" height="${m[2]}">
+    <button type="button" class="sp__main" data-open="${p.id}" aria-label="Open ${esc(p.name)}"><img loading="lazy" src="${img(f.main)}" ${ss(f.main, m[1], '(max-width:900px) 100vw, 62vw')} alt="" width="${m[1]}" height="${m[2]}">
       <span class="sp__block"><b>${esc(p.name.replace(/ (Villa|Jewellery)$/, ''))}</b><span>${esc(typeLine(p))}</span></span></button>
     <div class="sp__side">
-      ${f.side.map(s => { const d = dims(p, s); return `<figure><img loading="lazy" src="${img(s)}" alt="${esc(p.name)} detail" width="${d[1]}" height="${d[2]}"></figure>`; }).join('')}
+      ${f.side.map(s => { const d = dims(p, s); return `<figure><img loading="lazy" src="${img(s)}" ${ss(s, d[1], '(max-width:900px) 50vw, 26vw')} alt="${esc(p.name)} detail" width="${d[1]}" height="${d[2]}"></figure>`; }).join('')}
       <div class="sp__meta"><p>${esc(p.scope.join(' · '))}</p><button type="button" class="link-arrow" data-open="${p.id}">View <i>→</i></button></div>
     </div></div></article>`;
 }).join('') + `<div class="spread spread--end"><h2 class="display">And <span class="outline">${P.length - FEAT.length} more</span> projects.</h2><a class="link-arrow" href="#projects">See all projects <i>→</i></a></div>`);
+new IntersectionObserver((es, ob) => { if (es.some(e => e.isIntersecting)) { track.querySelectorAll('img[loading="lazy"]').forEach(i => i.loading = 'eager'); ob.disconnect(); } }, { rootMargin: '200% 0px' }).observe(spreads0());
 track.addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProject(b.dataset.open); });
-const spreads = $('#featured'), sbar = $('#spreadBar');
+const spreads = spreads0(), sbar = $('#spreadBar');
 let trackW = 0;
 function sizeSpreads() {
   if (wide() && !reduce) { trackW = track.scrollWidth - innerWidth; spreads.style.height = (trackW + innerHeight) + 'px'; }
@@ -170,14 +176,19 @@ addEventListener('resize', () => { sizeSpreads(); req(); });
 addEventListener('load', () => { sizeSpreads(); req(); });
 sizeSpreads(); req();
 
-/* ---------- services accordion ---------- */
-$$('.svc__btn').forEach((b, i) => {
-  b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; $$('.svc__btn').forEach(x => { x.setAttribute('aria-expanded', 'false'); x.parentElement.classList.remove('open'); }); if (open) { b.setAttribute('aria-expanded', 'true'); b.parentElement.classList.add('open'); } });
-  if (i === 0) { b.setAttribute('aria-expanded', 'true'); b.parentElement.classList.add('open'); }
+/* ---------- services panels ---------- */
+const panels = $$('.panel');
+function openPanel(n) { panels.forEach((p, i) => { const on = i === n; p.classList.toggle('is-open', on); p.querySelector('.panel__tab').setAttribute('aria-expanded', String(on)); }); }
+let hoverT = 0;
+panels.forEach((p, i) => {
+  p.querySelector('.panel__tab').addEventListener('click', () => { openPanel(i); p.querySelector('.panel__link').focus({ preventScroll: true }); });
+  if (fine) { p.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => openPanel(i), 140); }); p.addEventListener('mouseleave', () => clearTimeout(hoverT)); }
 });
+$('#panels').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProject(b.dataset.open); });
+$('#trades').innerHTML = (t => t + t)(['Structure', 'Masonry', 'MEP', 'Facades', 'Basements', 'Pools', 'Landscape', 'Partitions', 'Ceilings', 'Joinery', 'Sound proofing', 'Shopfronts', 'Stone', 'Mosaic', 'Plaster', 'Timber', 'Metalwork', 'Lighting', 'Handover'].map(w => `<span>${w}</span>`).join(''));
 
 /* ---------- reveal + counters ---------- */
-$$('.about .kicker,.about .display,.about .lede,.stats,.services__head,.svc,.index__head,.trust__names,.lead__text blockquote,.values,.onsite,.contact__grid > *').forEach(el => el.classList.add('rv'));
+$$('.about .kicker,.about .display,.about .lede,.stats,.services__head,.index__head,.trust__names,.lead__text blockquote,.values,.onsite,.contact__grid > *').forEach(el => el.classList.add('rv'));
 const io = new IntersectionObserver(es => es.forEach(en => {
   if (!en.isIntersecting) return; en.target.classList.add('in'); io.unobserve(en.target);
   en.target.querySelectorAll?.('[data-count]').forEach(dt => {
@@ -231,14 +242,14 @@ function openProject(id, from) {
   const p = src[cur], cover = p.imgs[0], nxt = src[(cur + 1) % src.length];
   $('#ppName').textContent = p.name;
   $('#ppType').textContent = typeLine(p);
-  const ci = $('#ppCover'); ci.src = img(cover[0]); ci.alt = p.name; ci.width = cover[1]; ci.height = cover[2];
+  const ci = $('#ppCover'); ci.srcset = `${img(cover[0], true)} ${Math.min(900, cover[1])}w, ${img(cover[0])} ${cover[1]}w`; ci.sizes = '100vw'; ci.src = img(cover[0]); ci.alt = p.name; ci.width = cover[1]; ci.height = cover[2];
   $('#ppLoc').textContent = p.loc || 'Egypt';
   $('#ppScope').textContent = p.scope.length ? p.scope.join(', ') + '.' : 'Scope to be confirmed.';
   $('#ppFacts').innerHTML = [['Sector', p.sector], ['Status', p.status === 'In progress' ? 'On site now' : 'Completed'], p.dev ? [p.dev.startsWith('Developer') ? 'Developer' : 'Community', p.dev.replace(/^Developer: | community$/g, '')] : null].filter(Boolean).map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
   $('#ppNote').textContent = p.status === 'In progress' ? 'Work in progress. Images show the approved design we are building.' : '';
   $('#ppCount').textContent = `${cur + 1} / ${src.length}`;
   const rest = p.imgs.slice(1);
-  grid.innerHTML = layout(rest).map((o, k) => `<button type="button" style="--s:${o.s};--ar:${o.ar}" data-k="${k + 1}" aria-label="Enlarge photo ${k + 2}"><img loading="lazy" src="${img(o.m[0])}" alt="${esc(p.name)}, photo ${k + 2}" width="${o.m[1]}" height="${o.m[2]}"></button>`).join('');
+  grid.innerHTML = layout(rest).map((o, k) => `<button type="button" style="--s:${o.s};--ar:${o.ar}" data-k="${k + 1}" aria-label="Enlarge photo ${k + 2}"><img loading="lazy" src="${img(o.m[0])}" ${ss(o.m[0], o.m[1], `(max-width:900px) 100vw, ${Math.round(o.s / 12 * 100)}vw`)} alt="${esc(p.name)}, photo ${k + 2}" width="${o.m[1]}" height="${o.m[2]}"></button>`).join('');
   $('#ppNextImg').src = img(nxt.imgs[0][0], true); $('#ppNextName').textContent = nxt.name;
   if (!pp.open) { lastFocus = document.activeElement; pp.showModal(); document.body.classList.add('is-locked'); }
   pp.scrollTop = 0; lb.hidden = true;

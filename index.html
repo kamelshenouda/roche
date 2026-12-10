@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/ancient-sands-4.webp" imagesrcset="img/ancient-sands-4-s.webp 900w, img/ancient-sands-4.webp 2000w" imagesizes="(max-width:900px) 300px, 100vw" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="is-loading">
@@ -79,8 +80,8 @@
       </dl>
     </div>
     <div class="about__pics">
-      <figure class="pic pic--a" data-par="-0.06"><img loading="lazy" src="img/ancient-sands-8.jpg" alt="Ancient Sands villa kitchen with fluted island and green stools" width="2000" height="1333"></figure>
-      <figure class="pic pic--b" data-par="0.08"><img loading="lazy" src="img/merbey-9.jpg" alt="Brass Merbey logo set into hand-finished stone wall" width="1205" height="1805"></figure>
+      <figure class="pic pic--a" data-par="-0.06"><img loading="lazy" src="img/ancient-sands-8.webp" srcset="img/ancient-sands-8-s.webp 900w, img/ancient-sands-8.webp 2000w" sizes="(max-width:900px) 90vw, 34vw" decoding="async" alt="Ancient Sands villa kitchen with fluted island and green stools" width="2000" height="1333"></figure>
+      <figure class="pic pic--b" data-par="0.08"><img loading="lazy" src="img/merbey-9.webp" srcset="img/merbey-9-s.webp 900w, img/merbey-9.webp 1205w" sizes="(max-width:900px) 60vw, 22vw" decoding="async" alt="Brass Merbey logo set into hand-finished stone wall" width="1205" height="1805"></figure>
     </div>
   </div>
 </section>
@@ -88,7 +89,7 @@
 <section class="film" id="film" aria-labelledby="fm-h">
   <div class="film__stage">
     <div class="film__frame" id="filmFrame">
-      <video id="filmVid" muted playsinline loop preload="none" poster="img/roche-film.jpg" aria-label="Film of a villa built by Roche: pool deck, pergola, garden and the house lit at night"></video>
+      <video id="filmVid" muted playsinline loop preload="none" poster="img/roche-film.webp" aria-label="Film of a villa built by Roche: pool deck, pergola, garden and the house lit at night"></video>
       <div class="film__shade" aria-hidden="true"></div>
     </div>
     <div class="film__copy">
@@ -104,29 +105,49 @@
 </section>
 
 <section class="services" id="services" aria-labelledby="sv-h">
-  <div class="wrap">
-    <div class="services__head">
-      <h2 id="sv-h" class="display display--light">What we <span class="outline outline--light">do</span></h2>
-      <p>One contractor from bare shell to handover. Every trade under one roof, one programme and one point of responsibility.</p>
-    </div>
-    <ul class="svc" id="svc">
-      <li class="svc__row">
-        <button class="svc__btn" aria-expanded="false"><span class="svc__name">Construction</span><span class="svc__plus" aria-hidden="true"></span></button>
-        <div class="svc__body"><div class="svc__in"><figure><img loading="lazy" src="img/palm-hills-site-2.jpg" alt="Raw brick arch on site at Palm Hills" width="967" height="666"></figure>
-          <ul><li>Structure and masonry</li><li>MEP design and installation</li><li>Facades</li><li>Detached basements</li><li>Landscape, pools and fountains</li></ul></div></div>
-      </li>
-      <li class="svc__row">
-        <button class="svc__btn" aria-expanded="false"><span class="svc__name">Fit-out</span><span class="svc__plus" aria-hidden="true"></span></button>
-        <div class="svc__body"><div class="svc__in"><figure><img loading="lazy" src="img/ancient-sands-3.jpg" alt="Built-in joinery with rattan doors and a TV niche" width="829" height="1003"></figure>
-          <ul><li>Interior and exterior fit-out</li><li>Partitions and ceilings</li><li>Fixed furniture and joinery</li><li>Sound proofing</li><li>Retail and F&amp;B shopfronts</li></ul></div></div>
-      </li>
-      <li class="svc__row">
-        <button class="svc__btn" aria-expanded="false"><span class="svc__name">Finishing</span><span class="svc__plus" aria-hidden="true"></span></button>
-        <div class="svc__body"><div class="svc__in"><figure><img loading="lazy" src="img/merbey-8.jpg" alt="Stone mosaic floor border with brass trim" width="918" height="520"></figure>
-          <ul><li>Stone, tile and mosaic</li><li>Plaster and paint</li><li>Timber and metalwork</li><li>Lighting</li><li>Renovation and handover</li></ul></div></div>
-      </li>
-    </ul>
+  <div class="wrap services__head">
+    <h2 id="sv-h" class="display display--light">What we <span class="outline outline--light">do</span></h2>
+    <p>One contractor from bare shell to handover. Every trade under one roof, one programme and one point of responsibility.</p>
   </div>
+  <div class="panels" id="panels">
+    <article class="panel is-open">
+      <img loading="lazy" src="img/palm-hills-site-2.webp" srcset="img/palm-hills-site-2-s.webp 900w, img/palm-hills-site-2.webp 967w" sizes="(max-width:900px) 100vw, 60vw" decoding="async" alt="Raw brick arch on a Roche site, with the crew setting out" width="967" height="666" style="object-position:40% 50%">
+      <div class="panel__shade" aria-hidden="true"></div>
+      <button class="panel__tab" type="button" aria-expanded="true" aria-controls="pb0"><span class="panel__vname">Construction</span></button>
+      <div class="panel__body" id="pb0">
+        <h3 class="panel__name">Construction</h3>
+        <p class="panel__tag">The bones, done properly.</p>
+        <p class="panel__txt">Structure, services and envelope built right the first time, so nothing above it ever needs undoing.</p>
+        <ul class="panel__list"><li>Structure and masonry</li><li>MEP design and installation</li><li>Facades</li><li>Detached basements</li><li>Landscape, pools and fountains</li></ul>
+        <button class="panel__link" type="button" data-open="palm-hills">On site now: Palm Hills Villa <i aria-hidden="true">→</i></button>
+      </div>
+    </article>
+    <article class="panel">
+      <img loading="lazy" src="img/el-rehab-10.webp" srcset="img/el-rehab-10-s.webp 900w, img/el-rehab-10.webp 1849w" sizes="(max-width:900px) 100vw, 64vw" decoding="async" alt="Walk-in dressing room with timber joinery, glass doors and a central island" width="1849" height="1233">
+      <div class="panel__shade" aria-hidden="true"></div>
+      <button class="panel__tab" type="button" aria-expanded="false" aria-controls="pb1"><span class="panel__vname">Fit-out</span></button>
+      <div class="panel__body" id="pb1">
+        <h3 class="panel__name">Fit-out</h3>
+        <p class="panel__tag">Built exactly to the drawing.</p>
+        <p class="panel__txt">Partitions, ceilings, joinery and fixed furniture, installed and coordinated by our own teams across every trade.</p>
+        <ul class="panel__list"><li>Interior and exterior fit-out</li><li>Partitions and ceilings</li><li>Fixed furniture and joinery</li><li>Sound proofing</li><li>Retail and F&amp;B shopfronts</li></ul>
+        <button class="panel__link" type="button" data-open="el-rehab">See it in El-Rehab Villa <i aria-hidden="true">→</i></button>
+      </div>
+    </article>
+    <article class="panel">
+      <img loading="lazy" src="img/merbey-3.webp" srcset="img/merbey-3-s.webp 900w, img/merbey-3.webp 1205w" sizes="(max-width:900px) 100vw, 64vw" decoding="async" alt="Merbey bar with teal stools, stone mosaic floor and brass detailing" width="1205" height="1607" style="object-position:50% 60%">
+      <div class="panel__shade" aria-hidden="true"></div>
+      <button class="panel__tab" type="button" aria-expanded="false" aria-controls="pb2"><span class="panel__vname">Finishing</span></button>
+      <div class="panel__body" id="pb2">
+        <h3 class="panel__name">Finishing</h3>
+        <p class="panel__tag">Where the quality shows.</p>
+        <p class="panel__txt">Stone, plaster, timber, metal and light, finished with care and handed over complete.</p>
+        <ul class="panel__list"><li>Stone, tile and mosaic</li><li>Plaster and paint</li><li>Timber and metalwork</li><li>Lighting</li><li>Renovation and handover</li></ul>
+        <button class="panel__link" type="button" data-open="merbey">See it in Merbey <i aria-hidden="true">→</i></button>
+      </div>
+    </article>
+  </div>
+  <div class="trades" aria-hidden="true"><div class="trades__track" id="trades"></div></div>
 </section>
 
 <section class="spreads" id="featured" aria-labelledby="sp-h">
@@ -154,8 +175,8 @@
       </ol>
     </div>
     <div class="seam__frame" id="seamFrame">
-      <img class="seam__raw" src="img/palm-hills-site-2.jpg" alt="Palm Hills villa on site: a raw brick arch with our crew at work" width="967" height="666">
-      <div class="seam__done" id="seamDone"><img src="img/palm-hills-6.jpg" alt="Palm Hills villa design: finished arched shelving and study" width="1079" height="784"></div>
+      <img class="seam__raw" loading="lazy" src="img/palm-hills-site-2.webp" srcset="img/palm-hills-site-2-s.webp 900w, img/palm-hills-site-2.webp 967w" sizes="(max-width:900px) 100vw, 60vw" decoding="async" alt="Palm Hills villa on site: a raw brick arch with our crew at work" width="967" height="666">
+      <div class="seam__done" id="seamDone"><img loading="lazy" src="img/palm-hills-6.webp" srcset="img/palm-hills-6-s.webp 900w, img/palm-hills-6.webp 1079w" sizes="(max-width:900px) 100vw, 60vw" decoding="async" alt="Palm Hills villa design: finished arched shelving and study" width="1079" height="784"></div>
       <button class="seam__handle" id="seamHandle" role="slider" aria-label="Reveal the finished space" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>Drag</span></button>
       <p class="seam__tag seam__tag--l">On site today</p>
       <p class="seam__tag seam__tag--r">The finish we're building</p>
@@ -202,11 +223,11 @@
   <div class="onsite">
     <p class="kicker">On site, every day</p>
     <div class="onsite__strip">
-      <img loading="lazy" src="img/progress-1-s.jpg" alt="Marble corridor during finishing" width="577" height="900">
-      <img loading="lazy" src="img/progress-5.jpg" alt="Roche crew setting out a wall" width="768" height="434">
-      <img loading="lazy" src="img/progress-3-s.jpg" alt="Electrician fixing a linear ceiling" width="768" height="662">
-      <img loading="lazy" src="img/palm-hills-site-3-s.jpg" alt="Custom timber cabinet with carved panels" width="610" height="658">
-      <img loading="lazy" src="img/progress-2-s.jpg" alt="Timber-lined corridor nearing completion" width="768" height="662">
+      <img loading="lazy" src="img/progress-1-s.webp" alt="Marble corridor during finishing" width="577" height="900">
+      <img loading="lazy" src="img/progress-5.webp" alt="Roche crew setting out a wall" width="768" height="434">
+      <img loading="lazy" src="img/progress-3-s.webp" alt="Electrician fixing a linear ceiling" width="768" height="662">
+      <img loading="lazy" src="img/palm-hills-site-3-s.webp" alt="Custom timber cabinet with carved panels" width="610" height="658">
+      <img loading="lazy" src="img/progress-2-s.webp" alt="Timber-lined corridor nearing completion" width="768" height="662">
     </div>
   </div>
 </section>
