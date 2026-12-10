@@ -1,0 +1,8 @@
+{
+  "headers": [
+    { "source": "/img/(.*)", "headers": [{ "key": "Cache-Control", "value": "private, max-age=604800" }] },
+    { "source": "/deck.js", "headers": [{ "key": "Cache-Control", "value": "private, no-cache" }] },
+    { "source": "/film/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }] },
+    { "source": "/(.*)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }] }
+  ]
+}

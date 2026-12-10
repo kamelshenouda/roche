@@ -4,3 +4,10 @@ Static site for Roche CFF (construction, fit-out, finishing). No build step: ope
 
 - `data.js` holds the project list and image sets.
 - `img/` project photos, `video/` the villa film.
+
+## Layout
+- `site/` the public website (Vercel project `roche-cff`, roche.kamelnabil.com)
+- `portfolio/` the private mobile portfolio (Vercel project `roche-portfolio`, rocheport.kamelnabil.com).
+  The access code lives in the `PORTFOLIO_PIN` environment variable on Vercel, never in this repo.
+  Run `portfolio/build.sh` after changing photos or project data in `site/`.
+  Contact buttons for the last screen are set at the top of `portfolio/deck-src.js`.

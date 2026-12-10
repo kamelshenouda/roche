@@ -1,0 +1,217 @@
+/* Roche CFF private portfolio. Served only after the access code. */
+(() => {
+/* ---- Fill these in to show call / WhatsApp / email buttons on the last screen ---- */
+const CONTACT = { phone: '', whatsapp: '', email: '', website: 'https://roche.kamelnabil.com' };
+
+const P = window.ROCHE_PROJECTS || [];
+const byId = Object.fromEntries(P.map(p => [p.id, p]));
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const im = (f, s) => `img/${f}${s ? '-s' : ''}.webp`;
+const srcset = (f, w) => `srcset="${im(f, 1)} ${Math.min(900, w)}w, ${im(f)} ${w}w" sizes="(min-width:900px) 480px, 100vw"`;
+const dims = (p, f) => p.imgs.find(m => m[0] === f) || [f, 1200, 900];
+const kind = p => ({ Residential: 'Residential', Retail: 'Retail', 'F&B': 'Restaurant', Fitness: 'Fitness', Education: 'Education', Automotive: 'Automotive', Hospitality: 'Hospitality' })[p.sector] || p.sector;
+const pic = (f, w, h, alt, cls = '', lazy = true) => `<img class="${cls}" src="${im(f, 1)}" ${srcset(f, w)} width="${w}" height="${h}" alt="${esc(alt)}" ${lazy ? 'loading="lazy"' : ''} decoding="async">`;
+
+let film, deck, hud, screens = [], cur = -1, soundOn = true, seamDemoDone = false;
+
+/* ---------------- screens ---------------- */
+function sFilm() {
+  const who = window.ROCHE_FOR;
+  return `<section class="scr scr--film" data-label="The film" data-thumb="roche-film">
+    <div class="film__top"><p class="k">${who ? `Prepared for ${esc(who)}` : 'Private portfolio'}</p><h1 class="disp">Built to be <span class="ol">lived in.</span></h1></div>
+    <div class="film__frame" id="filmSlot"></div>
+    <div class="film__bottom">
+      <p class="turn"><span class="phone" aria-hidden="true"></span>Turn your phone for full screen</p>
+      <p class="next">Swipe up to see our work</p>
+    </div>
+  </section>`;
+}
+function sIntro() {
+  const f = 'ancient-sands-4', d = dims(byId['ancient-sands'], f);
+  return `<section class="scr scr--intro" data-label="Roche" data-thumb="${f}">
+    <div class="bgimg kb">${pic(f, d[1], d[2], 'Ancient Sands Villa living room in El Gouna', '', false)}</div>
+    <div class="shade"></div>
+    <div class="intro__copy">
+      <div class="tblock"><h2 class="disp">Where every structure is a masterpiece.</h2></div>
+      <p class="lede">Roche builds and finishes high-end homes, flagships, restaurants and hospitality spaces across Egypt. Founded in Cairo in 2023.</p>
+      <dl class="stats"><div><dt>20+</dt><dd>Projects delivered and on site</dd></div><div><dt>15</dt><dd>People in our in-house team</dd></div><div><dt>18</dt><dd>Years of leadership experience</dd></div></dl>
+    </div>
+  </section>`;
+}
+const SERV = [
+  { n: 'Construction', t: 'The bones, done properly.', f: 'palm-hills-site-2', w: 967, h: 666, l: ['Structure and masonry', 'MEP design and installation', 'Facades', 'Detached basements', 'Landscape, pools and fountains'] },
+  { n: 'Fit-out', t: 'Built exactly to the drawing.', f: 'el-rehab-10', w: 1849, h: 1233, l: ['Interior and exterior fit-out', 'Partitions and ceilings', 'Fixed furniture and joinery', 'Sound proofing', 'Retail and F&B shopfronts'] },
+  { n: 'Finishing', t: 'Where the quality shows.', f: 'merbey-3', w: 1205, h: 1607, l: ['Stone, tile and mosaic', 'Plaster and paint', 'Timber and metalwork', 'Lighting', 'Renovation and handover'] }
+];
+function sServices() {
+  return `<section class="scr scr--serv" data-label="What we do" data-thumb="el-rehab-10">
+    <h2 class="serv__h disp">What we <span class="ol">do</span></h2>
+    <div class="serv">${SERV.map((s, i) => `<article class="sv ${i ? '' : 'on'}">
+      ${pic(s.f, s.w, s.h, s.n)}<div class="sv__shade"></div>
+      <button class="sv__tab" type="button" aria-expanded="${i ? 'false' : 'true'}"><span>${s.n}</span><i aria-hidden="true">+</i></button>
+      <div class="sv__body"><p class="sv__t">${s.t}</p><ul>${s.l.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    </article>`).join('')}</div>
+  </section>`;
+}
+function sSeam() {
+  return `<section class="scr scr--seam" data-label="Shell to finish" data-thumb="palm-hills-6">
+    <div class="seam" id="seam">
+      ${pic('palm-hills-site-2', 967, 666, 'Palm Hills villa on site: raw brick arch', 'seam__raw')}
+      <div class="seam__done" id="seamDone">${pic('palm-hills-6', 1079, 784, 'Palm Hills villa: the finished design we are building')}</div>
+      <div class="seam__h" id="seamH" role="slider" tabindex="0" aria-label="Reveal the finished space" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span>Drag</span></div>
+      <p class="seam__tag l">On site today</p><p class="seam__tag r">The finish</p>
+    </div>
+    <div class="seam__copy"><h2 class="disp">Shell to <span class="ol">finish.</span></h2><p>Palm Hills Villa, on site now. Drag across to see where it is going.</p></div>
+  </section>`;
+}
+function sWork() {
+  return `<section class="scr scr--work" data-label="Selected work" data-thumb="big-olivo-7">
+    <p class="k">Selected work</p>
+    <h2 class="disp big">${P.length} <span class="ol">projects.</span></h2>
+    <p class="lede">Villas, flagship stores, restaurants, a school and a Nile dahabiya. Swipe sideways through each one, up for the next.</p>
+    <div class="work__fan" aria-hidden="true">${['big-olivo-7', 'merbey-4', 'dina-saad-10'].map(f => `<img src="${im(f, 1)}" alt="" loading="lazy">`).join('')}</div>
+  </section>`;
+}
+function sProject(p, i) {
+  const [c, ...rest] = p.imgs, wip = p.status === 'In progress';
+  const bars = p.imgs.map(() => '<i></i>').join('');
+  const line = [kind(p), p.loc].filter(Boolean).join('  ·  ');
+  return `<section class="scr scr--proj" data-label="${esc(p.name)}" data-thumb="${c[0]}" data-pid="${p.id}">
+    <div class="bars" aria-hidden="true">${bars}</div>
+    <div class="strip" tabindex="0" aria-label="${esc(p.name)} photos">
+      <div class="slide slide--cover">${pic(c[0], c[1], c[2], p.name, '', i > 1)}<div class="shade"></div>
+        <div class="pinfo">
+          <p class="pnum">${String(i + 1).padStart(2, '0')} / ${P.length}</p>
+          <div class="tblock"><h2 class="disp">${esc(p.name)}</h2><p>${esc(line)}</p></div>
+          ${p.scope.length ? `<p class="pscope">${esc(p.scope.join(' · '))}</p>` : ''}
+          <p class="pstat ${wip ? 'wip' : ''}">${wip ? 'On site now' : 'Completed'}${p.dev ? ` · ${esc(p.dev.replace('Developer: ', ''))}` : ''}</p>
+          ${wip ? '<p class="pnote">Images show the approved design we are building.</p>' : ''}
+          <p class="pswipe">${rest.length} more photos <b aria-hidden="true">→</b></p>
+        </div>
+      </div>
+      ${rest.map((m, k) => `<div class="slide slide--ph"><img class="bg" src="${im(m[0], 1)}" alt="" loading="lazy" decoding="async">${pic(m[0], m[1], m[2], `${p.name}, photo ${k + 2}`, 'fg')}</div>`).join('')}
+    </div>
+  </section>`;
+}
+function sTrust() {
+  return `<section class="scr scr--trust" data-label="Communities" data-thumb="sodic-villette-1">
+    <p class="k">Built inside Egypt's leading communities</p>
+    <ul class="names"><li>SODIC</li><li>Palm Hills</li><li>Mivida</li></ul>
+    <p class="places">New Cairo · El Gouna · North Coast · On the Nile · Zamalek · Dokki</p>
+  </section>`;
+}
+function sKarim() {
+  return `<section class="scr scr--karim" data-label="Karim Rizk" data-thumb="progress-5">
+    <div class="kblock"><span class="ghost" aria-hidden="true">EXPERTS</span><p class="k">Leadership</p><h2 class="disp">Karim<br>Rizk</h2><p class="role">Chief Executive Officer</p></div>
+    <blockquote>“Successful projects are built on more than technical expertise. Client relationships, collaboration, craftsmanship and attention to detail matter just as much.”</blockquote>
+    <p class="kbio">More than 18 years leading infrastructure, construction, fit-out and finishing projects. At Roche he leads strategy, business development and operations.</p>
+    <div class="onsite">${['progress-5', 'progress-3', 'progress-1'].map(f => `<img src="${im(f, 1)}" alt="Roche team on site" loading="lazy">`).join('')}</div>
+  </section>`;
+}
+function sContact() {
+  const btns = [];
+  if (CONTACT.whatsapp) btns.push(`<a class="cbtn cbtn--main" href="https://wa.me/${CONTACT.whatsapp.replace(/\D/g, '')}">WhatsApp Karim</a>`);
+  if (CONTACT.phone) btns.push(`<a class="cbtn" href="tel:${CONTACT.phone.replace(/[^\d+]/g, '')}">Call</a>`);
+  if (CONTACT.email) btns.push(`<a class="cbtn" href="mailto:${CONTACT.email}">Email</a>`);
+  return `<section class="scr scr--contact" data-label="Let's build" data-thumb="el-rehab-7">
+    <div class="bgimg">${pic('el-rehab-7', 2000, 1333, '')}</div><div class="shade shade--full"></div>
+    <div class="contact__in">
+      <h2 class="disp huge">Let's<br><span class="ol">build.</span></h2>
+      <p class="lede">A home, a flagship, a restaurant, a development or a tender. Tell Karim about it.</p>
+      <div class="cbtns">${btns.join('') || '<p class="creply">Reply to Karim in the chat where you received this link.</p>'}</div>
+      <div class="clinks"><button type="button" class="clink" data-go="0">Watch the film again</button>${CONTACT.website ? `<a class="clink" href="${CONTACT.website}" target="_blank" rel="noopener">Visit the website</a>` : ''}</div>
+    </div>
+  </section>`;
+}
+
+/* ---------------- behaviour ---------------- */
+function setSound(on) {
+  soundOn = on; film.muted = !on;
+  if (on && film.paused) film.play().catch(() => {});
+  const b = $('#soundBtn'); b.setAttribute('aria-pressed', String(on)); b.querySelector('.hud__lbl').textContent = on ? 'Sound' : 'Muted'; b.classList.toggle('off', !on);
+}
+let volT = 0;
+function fadeVol(to) {
+  cancelAnimationFrame(volT); const from = film.volume, t0 = performance.now();
+  const step = t => { const k = clamp((t - t0) / 900); try { film.volume = from + (to - from) * k; } catch (e) {} if (k < 1) volT = requestAnimationFrame(step); };
+  volT = requestAnimationFrame(step);
+}
+function activate(i) {
+  if (i === cur) return; cur = i;
+  screens.forEach((s, k) => s.classList.toggle('is-active', k === i));
+  $('#rail').style.transform = `scaleY(${(i + 1) / screens.length})`;
+  hud.classList.toggle('hud--dark', screens[i].classList.contains('scr--light'));
+  fadeVol(i === 0 ? 1 : 0.35);
+  if (screens[i].classList.contains('scr--seam') && !seamDemoDone) seamDemo();
+}
+function go(i, smooth = true) { screens[clamp(i, 0, screens.length - 1)].scrollIntoView({ behavior: smooth && !reduce ? 'smooth' : 'auto' }); }
+
+function wireProjects() {
+  $$('.scr--proj').forEach(sec => {
+    const strip = $('.strip', sec), bars = [...$('.bars', sec).children];
+    const upd = () => { const k = Math.round(strip.scrollLeft / strip.clientWidth); bars.forEach((b, j) => b.classList.toggle('on', j <= k)); };
+    strip.addEventListener('scroll', () => requestAnimationFrame(upd), { passive: true }); upd();
+    strip.addEventListener('click', e => {
+      const r = strip.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
+      const k = Math.round(strip.scrollLeft / strip.clientWidth), n = bars.length;
+      const t = x < 0.3 ? k - 1 : k + 1;
+      if (t >= 0 && t < n) strip.scrollTo({ left: t * strip.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      else if (t >= n) go(screens.indexOf(sec) + 1);
+    });
+    strip.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const k = Math.round(strip.scrollLeft / strip.clientWidth) + (e.key === 'ArrowRight' ? 1 : -1); strip.scrollTo({ left: k * strip.clientWidth, behavior: 'smooth' }); } });
+  });
+}
+function wireServices() {
+  const items = $$('.sv');
+  items.forEach((it, i) => $('.sv__tab', it).addEventListener('click', () => items.forEach((x, j) => { x.classList.toggle('on', j === i); $('.sv__tab', x).setAttribute('aria-expanded', String(j === i)); })));
+}
+let seamSet;
+function wireSeam() {
+  const box = $('#seam'), done = $('#seamDone'), h = $('#seamH');
+  seamSet = v => { v = clamp(v); done.style.clipPath = `inset(0 0 0 ${(1 - v) * 100}%)`; h.style.left = `${(1 - v) * 100}%`; h.setAttribute('aria-valuenow', Math.round(v * 100)); };
+  seamSet(0);
+  const fromX = x => { const r = box.getBoundingClientRect(); return 1 - (x - r.left) / r.width; };
+  let drag = false;
+  box.addEventListener('pointerdown', e => { drag = true; seamDemoDone = true; try { box.setPointerCapture(e.pointerId); } catch (_) {} seamSet(fromX(e.clientX)); });
+  box.addEventListener('pointermove', e => { if (drag) seamSet(fromX(e.clientX)); });
+  ['pointerup', 'pointercancel'].forEach(t => box.addEventListener(t, () => drag = false));
+  h.addEventListener('keydown', e => { const v = +h.getAttribute('aria-valuenow') / 100; if (e.key === 'ArrowLeft') seamSet(v + .1); if (e.key === 'ArrowRight') seamSet(v - .1); });
+}
+function seamDemo() {
+  seamDemoDone = true;
+  if (reduce) { seamSet(.5); return; }
+  const t0 = performance.now() + 450, D = 1900;
+  const step = t => { const k = clamp((t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; seamSet(e < .78 ? e / .78 * .85 : .85 - (e - .78) / .22 * .35); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+function wireIndex() {
+  const idx = $('#index'), btn = $('#indexBtn');
+  $('#indexGrid').innerHTML = screens.map((s, i) => `<li><button type="button" data-go="${i}"><img src="${im(s.dataset.thumb, 1)}" alt="" loading="lazy"><span>${esc(s.dataset.label)}</span></button></li>`).join('');
+  const set = open => { idx.hidden = !open; btn.setAttribute('aria-expanded', String(open)); document.body.classList.toggle('index-open', open); };
+  btn.addEventListener('click', () => set(idx.hidden));
+  idx.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { set(false); go(+b.dataset.go, false); } else if (e.target === idx) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+}
+
+window.ROCHE_DECK = {
+  build({ film: f }) {
+    film = f; deck = $('#deck'); hud = $('#hud');
+    deck.innerHTML = [sFilm(), sIntro(), sServices(), sSeam(), sWork(), ...P.map(sProject), sTrust(), sKarim(), sContact()].join('');
+    $('#filmSlot').appendChild(film); film.classList.add('in-deck');
+    screens = $$('.scr', deck);
+    $$('.scr--trust, .scr--karim').forEach(s => s.classList.add('scr--light'));
+    wireProjects(); wireServices(); wireSeam(); wireIndex();
+    deck.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.closest('#index')) go(+b.dataset.go); });
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) activate(screens.indexOf(en.target)); }), { root: deck, threshold: 0.55 });
+    screens.forEach(s => io.observe(s));
+    $('#soundBtn').addEventListener('click', () => setSound(!soundOn));
+    soundOn = !film.muted; setSound(soundOn);
+    hud.hidden = false;
+  },
+  start() { activate(0); document.body.classList.add('is-in'); }
+};
+})();
