@@ -128,6 +128,18 @@ new IntersectionObserver(es => es.forEach(e => {
   else if (!fVid.paused) fVid.pause();
 }), { rootMargin: '200px 0px', threshold: 0 }).observe(film);
 filmUI();
+const fSnd = $('#filmSound');
+function sndUI() { const on = !fVid.muted; fSnd.setAttribute('aria-pressed', String(on)); fSnd.querySelector('.film__slbl').textContent = on ? 'Sound off' : 'Sound on'; }
+fSnd.addEventListener('click', () => { filmLoad(); fVid.muted = !fVid.muted; if (!fVid.muted && fVid.paused) { fUser = null; fVid.play().catch(() => {}); } sndUI(); });
+fVid.addEventListener('volumechange', sndUI); sndUI();
+$('#filmFull').addEventListener('click', () => {
+  filmLoad(); fUser = null; fVid.muted = false; fVid.currentTime = 0; fVid.play().catch(() => {});
+  if (fVid.requestFullscreen) fVid.requestFullscreen().then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {});
+  else if (fVid.webkitEnterFullscreen) fVid.webkitEnterFullscreen();
+});
+const fsOff = () => { if (!document.fullscreenElement) { fVid.muted = true; try { screen.orientation.unlock(); } catch (e) {} } };
+document.addEventListener('fullscreenchange', fsOff);
+fVid.addEventListener('webkitendfullscreen', () => { fVid.muted = true; fVid.play().catch(() => {}); });
 function setFilm(vh) {
   if (mobile.matches) return;
   const r = film.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
