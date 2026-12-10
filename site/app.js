@@ -185,6 +185,31 @@ panels.forEach((p, i) => {
   if (fine) { p.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => openPanel(i), 140); }); p.addEventListener('mouseleave', () => clearTimeout(hoverT)); }
 });
 $('#panels').addEventListener('click', e => { const b = e.target.closest('[data-open]'); if (b) openProject(b.dataset.open); });
+/* autoplay: walk through the three services while the section is on screen, until the visitor takes over */
+{
+  const box = $('#panels'), DWELL = 5200;
+  panels.forEach(p => p.insertAdjacentHTML('beforeend', '<span class="panel__bar" aria-hidden="true"><i></i></span>'));
+  const bars = panels.map(p => $('.panel__bar i', p));
+  let on = !reduce, vis = false, over = false, t = 0, last = 0, raf = 0, shown = panels.findIndex(p => p.classList.contains('is-open'));
+  const paint = () => bars.forEach((b, i) => b.style.transform = `scaleX(${i === shown ? t / DWELL : 0})`);
+  const tick = now => {
+    raf = 0; if (!on || !vis) return;
+    const cur = panels.findIndex(p => p.classList.contains('is-open'));
+    if (cur !== shown) { shown = cur; t = 0; }
+    if (!over && !document.hidden) t += Math.min(80, now - (last || now));
+    last = now;
+    if (t >= DWELL) { t = 0; shown = (shown + 1) % panels.length; openPanel(shown); }
+    paint(); raf = requestAnimationFrame(tick);
+  };
+  const stop = () => { if (!on) return; on = false; box.classList.remove('is-auto'); cancelAnimationFrame(raf); };
+  if (on) {
+    box.classList.add('is-auto');
+    new IntersectionObserver(([en]) => { vis = en.isIntersecting; last = 0; if (vis && on && !raf) raf = requestAnimationFrame(tick); }, { threshold: .35 }).observe(box);
+    if (fine) { let idle = 0; box.addEventListener('mousemove', () => { over = true; clearTimeout(idle); idle = setTimeout(() => over = false, 1800); }); box.addEventListener('mouseleave', () => { clearTimeout(idle); over = false; }); }
+    box.addEventListener('click', stop);
+    box.addEventListener('keydown', stop);
+  }
+}
 $('#trades').innerHTML = (t => t + t)(['Structure', 'Masonry', 'MEP', 'Facades', 'Basements', 'Pools', 'Landscape', 'Partitions', 'Ceilings', 'Joinery', 'Sound proofing', 'Shopfronts', 'Stone', 'Mosaic', 'Plaster', 'Timber', 'Metalwork', 'Lighting', 'Handover'].map(w => `<span>${w}</span>`).join(''));
 
 /* ---------- reveal + counters ---------- */

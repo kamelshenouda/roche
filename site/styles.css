@@ -168,6 +168,9 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 .panel__link i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--cream);color:var(--teal-3);font-style:normal;transition:transform .3s var(--ease)}
 .panel__link:hover i{transform:translateX(4px)}
 .panel__link:focus-visible{outline:2px solid var(--cream);outline-offset:4px}
+.panel__bar{position:absolute;left:0;right:0;bottom:0;z-index:4;height:3px;background:rgba(251,246,230,.18);opacity:0;transition:opacity .4s;pointer-events:none}
+.panel__bar i{position:absolute;inset:0;background:var(--cream);transform-origin:left;transform:scaleX(0)}
+.panels.is-auto .panel.is-open .panel__bar{opacity:1}
 .trades{padding:clamp(48px,6vw,96px) 0;overflow:hidden}
 .trades__track{display:flex;width:max-content;animation:marq 70s linear infinite}
 .trades__track span{font:400 clamp(44px,6.4vw,110px)/1 var(--anton);text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(251,246,230,.42);display:inline-flex;align-items:center}

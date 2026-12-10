@@ -27,7 +27,7 @@ function stopFilm() { try { film.pause(); film.currentTime = 0; } catch (e) {} }
 function loadDeck() {
   return new Promise((res, rej) => {
     if (window.ROCHE_DECK) return res();
-    const s = document.createElement('script'); s.src = 'deck.js?v=3'; s.onload = () => res(); s.onerror = rej; document.head.appendChild(s);
+    const s = document.createElement('script'); s.src = 'deck.js?v=4'; s.onload = () => res(); s.onerror = rej; document.head.appendChild(s);
   });
 }
 
@@ -72,7 +72,7 @@ addEventListener('keydown', e => {
 });
 
 /* returning visitor: already unlocked on this phone */
-fetch('deck.js?v=3', { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' }).then(r => {
+fetch('deck.js?v=4', { method: 'HEAD', credentials: 'same-origin', cache: 'no-store' }).then(r => {
   if (!r.ok || unlocked) return;
   pad.hidden = true; dotsEl.hidden = true; msg.textContent = who ? `Welcome back, ${who}` : 'Welcome back'; enterBtn.hidden = false;
 }).catch(() => {});

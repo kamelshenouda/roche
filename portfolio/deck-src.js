@@ -167,7 +167,23 @@ function wireProjects() {
 }
 function wireServices() {
   const items = $$('.sv');
-  items.forEach((it, i) => $('.sv__tab', it).addEventListener('click', () => items.forEach((x, j) => { x.classList.toggle('on', j === i); $('.sv__tab', x).setAttribute('aria-expanded', String(j === i)); })));
+  const show = i => items.forEach((x, j) => { x.classList.toggle('on', j === i); $('.sv__tab', x).setAttribute('aria-expanded', String(j === i)); });
+  items.forEach((it, i) => $('.sv__tab', it).addEventListener('click', () => { stop(); show(i); }));
+  /* autoplay: walk through the three services while the screen is showing, until the visitor taps one */
+  const box = $('.serv'), scr = box.closest('.scr'), DWELL = 4800;
+  items.forEach(it => it.insertAdjacentHTML('beforeend', '<span class="sv__bar" aria-hidden="true"><i></i></span>'));
+  const bars = items.map(it => $('.sv__bar i', it));
+  let on = !reduce, t = 0, last = 0, k = 0;
+  function stop() { on = false; box.classList.remove('is-auto'); }
+  const tick = now => {
+    if (!on) return;
+    if (scr.classList.contains('is-active') && !document.hidden) t += Math.min(80, now - (last || now)); else t = Math.min(t, DWELL * .2);
+    last = now;
+    if (t >= DWELL) { t = 0; k = (k + 1) % items.length; show(k); }
+    bars.forEach((b, j) => b.style.transform = `scaleX(${j === k ? t / DWELL : 0})`);
+    requestAnimationFrame(tick);
+  };
+  if (on) { box.classList.add('is-auto'); requestAnimationFrame(tick); }
 }
 let seamSet;
 function wireSeam() {
