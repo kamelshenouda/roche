@@ -11,3 +11,10 @@ Static site for Roche CFF (construction, fit-out, finishing). No build step: ope
   The access code lives in the `PORTFOLIO_PIN` environment variable on Vercel, never in this repo.
   Run `portfolio/build.sh` after changing photos or project data in `site/`.
   Contact buttons for the last screen are set at the top of `portfolio/deck-src.js`.
+
+## Site versions
+
+- `site/index.html` + `app.js` + `styles.css`: Version 2 (default).
+- `site/v1.html` + `site/v1-assets/`: Version 1 (classic), frozen. Both share `img/`, `video/` and `data.js`.
+- The menu has a switch between them.
+- Version 2 settings at the top of `app.js`: `CONTACT.whatsapp` (fill in to turn the buttons into WhatsApp), `CH` (photos grouped by room), `AREAS` (map pins).

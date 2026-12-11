@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/ancient-sands-4.webp" imagesrcset="img/ancient-sands-4-s.webp 900w, img/ancient-sands-4.webp 2000w" imagesizes="(max-width:900px) 300px, 100vw" fetchpriority="high">
+<link rel="preload" as="image" href="img/palm-hills-site-2.webp" imagesrcset="img/palm-hills-site-2-s.webp 900w, img/palm-hills-site-2.webp 967w" imagesizes="(max-width:900px) 300px, 100vw" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="is-loading">
@@ -45,6 +45,8 @@
     <div class="menu__side">
       <p class="menu__label">Featured</p>
       <ul id="menuFeatured"></ul>
+      <p class="menu__label">Site version</p>
+      <div class="ver" role="group" aria-label="Site version"><a class="ver__opt is-on" href="index.html" aria-current="page"><b>Version 2</b><small>New</small></a><a class="ver__opt" href="v1.html"><b>Version 1</b><small>Classic</small></a></div>
       <p class="menu__label">Roche CFF</p>
       <p>Construction, fit-out and finishing.<br>Cairo, Egypt</p>
     </div>
@@ -56,9 +58,11 @@
 <section class="hero" id="top" aria-label="Roche CFF">
   <div class="hero__slides" id="slides"></div>
   <div class="hero__shade" aria-hidden="true"></div>
+  <div class="hs-tags" aria-hidden="true"><span class="hs-tag hs-tag--l">On site today</span><span class="hs-tag hs-tag--r">The finish we’re building</span></div>
   <div class="hero__block" aria-hidden="true"></div>
   <h1 class="hero__title"><span>Where every</span><span>structure is a</span><span>masterpiece.</span></h1>
-  <div class="hero__sub"><p>Construction, fit-out and finishing for homes, flagships, restaurants and hospitality across Egypt.</p><a class="btn" href="#contact">Start a project <span aria-hidden="true">→</span></a></div>
+  <div class="hero__sub"><p>Construction, fit-out and finishing for homes, flagships, restaurants and hospitality across Egypt.</p>
+    <div class="plan" id="plan" role="group" aria-label="See projects like yours"><span class="plan__q">I'm planning a</span><div class="plan__chips" id="planChips"></div></div></div>
   <div class="hero__foot">
     <a class="hero__cap" id="slideCap" href="#projects"><small>Featured project</small><b id="slideName"></b><em id="slideLoc"></em></a>
     <div class="hero__bars" id="bars" role="group" aria-label="Featured projects"></div>
@@ -195,11 +199,22 @@
   <div class="peek" id="peek" aria-hidden="true"><img alt="" id="peekImg"></div>
 </section>
 
+<section class="where" id="where" aria-labelledby="wh-h">
+  <div class="wrap where__grid">
+    <div class="where__text">
+      <p class="kicker">Where we build</p>
+      <h2 id="wh-h" class="display">From the coast <span class="outline">to the capital.</span></h2>
+      <ul class="where__areas" id="areas" role="list"></ul>
+    </div>
+    <div class="where__map" id="map"></div>
+  </div>
+  <div class="wrap"><div class="where__cards" id="areaCards" aria-live="polite"></div></div>
+</section>
+
 <section class="trust" aria-labelledby="tr-h">
   <div class="wrap">
     <p class="kicker kicker--light" id="tr-h">Built inside Egypt's leading communities</p>
     <ul class="trust__names"><li>SODIC</li><li>Palm Hills</li><li>Mivida</li></ul>
-    <p class="trust__places">New Cairo <i></i> El Gouna <i></i> North Coast <i></i> On the Nile <i></i> Zamalek <i></i> Dokki</p>
   </div>
 </section>
 
@@ -262,6 +277,8 @@
 </section>
 </main>
 
+<a class="fab" id="fab" href="#contact"><span class="fab__ico" aria-hidden="true">→</span><span class="fab__lbl">Start a project</span></a>
+
 <footer class="foot">
   <div class="wrap foot__top">
     <img src="img/logo-ink.png" alt="Roche. Construction, Fit-out, Finishing" width="900" height="250">
@@ -286,17 +303,20 @@
     <dl class="pp__facts" id="ppFacts"></dl>
     <p class="pp__note" id="ppNote"></p>
   </div>
+  <nav class="pp__chaps" id="ppChaps" aria-label="Rooms" hidden></nav>
   <div class="pp__grid" id="ppGrid"></div>
   <button class="pp__next" id="ppNextBig"><img id="ppNextImg" alt=""><span><small>Next project</small><b id="ppNextName"></b></span></button>
-  <div class="lb" id="lb" hidden>
-    <img id="lbImg" alt="">
-    <button class="circ lb__x" id="lbClose" aria-label="Close photo">×</button>
-    <button class="circ lb__p" id="lbPrev" aria-label="Previous photo">←</button>
-    <button class="circ lb__n" id="lbNext" aria-label="Next photo">→</button>
-    <span class="lb__c" id="lbCount"></span>
+  <a class="fab fab--pp" id="ppAsk" href="#contact"><span class="fab__ico" aria-hidden="true">→</span><span class="fab__lbl">Ask about this project</span></a>
+  <div class="vw" id="vw" hidden aria-label="Photo viewer" role="group">
+    <div class="vw__bg" id="vwBg"></div>
+    <div class="vw__track" id="vwTrack"></div>
+    <div class="vw__top"><span class="vw__count" id="vwCount"></span><span class="vw__chap" id="vwChap"></span><button class="vw__x" id="vwClose" aria-label="Close photos">×</button></div>
+    <button class="vw__nav vw__nav--p" id="vwPrev" aria-label="Previous photo">←</button>
+    <button class="vw__nav vw__nav--n" id="vwNext" aria-label="Next photo">→</button>
+    <div class="vw__thumbs" id="vwThumbs"></div>
+    <p class="vw__hint" id="vwHint">Pinch to zoom · swipe down to close</p>
   </div>
 </dialog>
-
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body>
