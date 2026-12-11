@@ -25,6 +25,13 @@ const FEAT = [
 const HS = '(max-width:900px) 300px, 100vw';
 /* contact details: fill these in to switch the buttons to WhatsApp */
 const CONTACT = { whatsapp: '' };
+// Public address of the site, used for share links. Change when the site moves to rochecff.com.
+const SITE = 'https://roche.kamelnabil.com';
+// A short note from Karim, shown in the leadership section. Leave empty to hide it.
+const KARIM_NOTE = '';
+// Site photo and finished design taken from the same angle. Add more pairs as they come in.
+const COMPARE = { 'palm-hills': [['palm-hills-site-2', 'palm-hills-6', 'The study arch, on site today and as designed']] };
+const hit = (name, data) => { try { window.va && window.va('event', { name, data }); } catch (e) {} };
 const thumb = f => `img/${f}-t.webp`;
 const SLIDES = [
   { kind: 'seam', id: 'palm-hills', raw: 'palm-hills-site-2', f: 'palm-hills-6', dur: 8400, name: 'Palm Hills Villa', loc: 'On site now · the finish we’re building' },
@@ -100,7 +107,7 @@ const HD = new Set(['palm-hills-site-2', 'palm-hills-6']);
 const slideImg = (f, d, i) => { const set = HD.has(f) ? `srcset="${img(f, true)} 900w, img/${f}-hd.webp 1920w" sizes="${HS}" decoding="async"` : ss(f, d[1], HS); return `<img ${i ? 'data-' : ''}src="${img(f)}" ${i ? set.replace('srcset=', 'data-srcset=') : set} alt="" width="${d[1]}" height="${d[2]}" ${i ? '' : 'fetchpriority="high"'}>`; };
 slidesEl.innerHTML = SLIDES.map((s, i) => {
   if (s.kind === 'seam') { const p = byId[s.id]; return `<figure class="hs-seam" aria-label="${esc(p.name)}: from raw site to the finished room">${slideImg(s.raw, dims(p, s.raw), i).replace('<img ', '<img class="hs-raw" ')}<div class="hs-done">${slideImg(s.f, dims(p, s.f), i)}</div><div class="hs-sweep" aria-hidden="true"><i></i><b><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></div></figure>`; }
-  if (s.kind === 'film') return `<figure class="hs-film"><video muted playsinline preload="none" poster="img/hero-loop.webp" data-src="video/hero-loop.mp4" aria-label="A Roche villa after dark: lounge, pool and garden"></video></figure>`;
+  if (s.kind === 'film') return `<figure class="hs-film"><video muted playsinline preload="none" poster="img/hero-loop${innerWidth < 900 ? '-s' : ''}.webp" data-src="video/hero-loop.mp4" aria-label="A Roche villa after dark: lounge, pool and garden"></video></figure>`;
   const p = byId[s.id]; return `<figure>${slideImg(s.f, dims(p, s.f), i).replace('alt=""', `alt="${esc(p.name)}"`)}</figure>`;
 }).join('');
 bars.innerHTML = SLIDES.map((s, i) => `<button type="button" style="--d:${s.dur}ms" aria-label="Show ${esc(s.name || byId[s.id].name)}"><i></i></button>`).join('');
@@ -145,7 +152,7 @@ $('#planChips').addEventListener('click', e => { const b = e.target.closest('[da
 {
   slidesEl.insertAdjacentHTML('beforeend', '<figure class="hs-pv" aria-hidden="true"><img alt=""></figure>');
   const pv = $('.hs-pv'), pvImg = pv.firstElementChild; let pvOn = false, pvT = 0;
-  GROUPS.forEach(g => { if (g.pv) { const i = new Image(); i.src = img(g.pv[1], true); } });
+  if (fine) $('#plan').addEventListener('pointerenter', () => GROUPS.forEach(g => { if (g.pv) { const i = new Image(); i.src = img(g.pv[1], true); } }), { once: true });
   const cap = () => { const s = SLIDES[slide]; const p = s.id ? byId[s.id] : null; $('#slideName').textContent = s.name || p.name; $('#slideLoc').textContent = s.loc || p.loc; $('#slideCap small').textContent = 'Featured project'; };
   function preview(k) {
     const g = GROUPS.find(x => x.k === k); if (!g || !g.pv) return;
@@ -268,6 +275,7 @@ new IntersectionObserver(es => es.forEach(e => {
   if (e.isIntersecting) { filmLoad(); if (!fUser) fVid.play().catch(() => {}); }
   else if (!fVid.paused) fVid.pause();
 }), { rootMargin: '200px 0px', threshold: 0 }).observe(film);
+new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { fVid.poster = fVid.dataset.poster.replace('.webp', mobile.matches ? '-s.webp' : '.webp'); o.disconnect(); } }, { rootMargin: '1400px 0px' }).observe(film);
 filmUI();
 const fSnd = $('#filmSound');
 function sndUI() { const on = !fVid.muted; fSnd.setAttribute('aria-pressed', String(on)); fSnd.querySelector('.film__slbl').textContent = on ? 'Sound off' : 'Sound on'; }
@@ -468,13 +476,14 @@ if (CONTACT.whatsapp) { fab.href = wa('Hi Karim, I saw the Roche website and wou
     fabUI();
   }, { passive: true });
 }
-const TYPE = { Residential: 'Home', Retail: 'Retail', Automotive: 'Retail', 'F&B': 'F&B', Hospitality: 'F&B' };
+const TYPE = { Residential: 'Home', Retail: 'Retail', Automotive: 'Retail', 'F&B': 'F&B', Hospitality: 'Hospitality', Commercial: 'Office', Fitness: 'Fitness', Education: 'Fitness' };
 ppAsk.addEventListener('click', e => {
   const p = src[cur]; if (!p) return;
   if (CONTACT.whatsapp) { ppAsk.href = wa(`Hi Karim, I saw ${p.name} on the Roche website. Can we talk about my project?`); ppAsk.target = '_blank'; return; }
   e.preventDefault();
   const f = $('#form'), t = f.querySelector(`input[name="type"][value="${TYPE[p.sector] || 'Development'}"]`); if (t) t.checked = true;
   if (!f.elements.msg.value.trim()) f.elements.msg.value = `I'm interested in work like ${p.name}.`;
+  hit('Ask about project', { project: p.id }); gf.go(1);
   closeProject(() => $('#contact').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }));
 });
 
@@ -522,6 +531,11 @@ function fillProject(p, cf) {
     layout(c.imgs).map(o => { k++; return `<button type="button" class="pp__ph" style="--s:${o.s};--ar:${o.ar}" data-k="${k}" aria-label="Open photo ${k + 1}"><img loading="lazy" src="${img(o.m[0])}" ${ss(o.m[0], o.m[1], `(max-width:900px) 100vw, ${Math.round(o.s / 12 * 100)}vw`)} alt="${esc(p.name)}${c.n ? `, ${esc(c.n.toLowerCase())}` : ''}" width="${o.m[1]}" height="${o.m[2]}"></button>`; }).join('')).join('');
   const named = chs.filter(c => c.n);
   if (named.length > 1) grid.insertAdjacentHTML('afterbegin', `<div class="pp__rooms"><p class="pp__rk">${named.length} spaces in this project</p><div class="pp__rrow">${chs.map((c, i) => `<button type="button" class="room" data-ch="${i}" style="--i:${i}"><span class="room__img"><img loading="lazy" src="${img(c.imgs[0][0], true)}" alt="" width="${c.imgs[0][1]}" height="${c.imgs[0][2]}"></span><b>${esc(c.n)}</b><small>${c.imgs.length} photo${c.imgs.length > 1 ? 's' : ''}</small></button>`).join('')}</div></div>`);
+  (COMPARE[p.id] || []).forEach(([raw, done, cap]) => {
+    const r = dims(p, raw), d = dims(p, done), html = `<figure class="cmp" style="--ar:${d[1]}/${d[2]}"><div class="cmp__box"><img class="cmp__raw" loading="lazy" src="${img(raw)}" alt="${esc(cap)}: on site"><div class="cmp__done"><img loading="lazy" src="${img(done)}" alt="${esc(cap)}: the design"></div><span class="cmp__tag cmp__tag--l">On site</span><span class="cmp__tag cmp__tag--r">Designed</span><button type="button" class="cmp__h" role="slider" aria-label="Compare site and design" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><i></i><b><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></b></button></div><figcaption>${esc(cap)}. Drag to compare.</figcaption></figure>`;
+    const rooms = grid.querySelector('.pp__rooms'); rooms ? rooms.insertAdjacentHTML('afterend', html) : grid.insertAdjacentHTML('afterbegin', html);
+  });
+  $$('#ppGrid .cmp').forEach(wireCmp);
   chapsEl.hidden = named.length < 2;
   chapsEl.innerHTML = named.length < 2 ? '' : `<div class="pp__chips">${chs.map((c, i) => `<button type="button" data-ch="${i}">${esc(c.n)}<sup>${c.imgs.length}</sup></button>`).join('')}</div>`;
   $('#ppNextImg').src = img(nxt.imgs[0][0], true); $('#ppNextName').textContent = nxt.name;
@@ -560,6 +574,7 @@ function openProject(id, from, origin, opt = {}) {
   if (!wasOpen) { lastFocus = document.activeElement; pp.showModal(); document.body.classList.add('is-locked'); }
   pp.scrollTop = 0; hideViewer(true);
   const h = '#p-' + p.id;
+  try { window.va && window.va('pageview', { route: '/work/[project]', path: '/work/' + p.id }); } catch (e) {}
   if (opt.noPush) {} else if (opt.deep) history.replaceState({ deep: 1 }, '', h); else if (!wasOpen) history.pushState({ pp: 1 }, '', h); else history.replaceState(history.state, '', h);
   pp.style.setProperty('--barH', $('.pp__bar').offsetHeight + 'px');
   watchChaps();
@@ -601,6 +616,13 @@ $('#ppClose').onclick = () => closeProject();
 pp.addEventListener('close', () => { document.body.classList.remove('is-locked'); pp.classList.remove('m-on', 'm-in', 'm-done', 'm-keep', 'is-out'); hideViewer(true); lastFocus?.focus?.({ preventScroll: true }); });
 pp.addEventListener('cancel', e => { e.preventDefault(); if (!vw.hidden) closeViewer(); else closeProject(); });
 grid.addEventListener('click', e => { const b = e.target.closest('.pp__ph'); if (b) openViewer(+b.dataset.k, b.querySelector('img')); });
+$('#ppShare').addEventListener('click', async () => {
+  const p = src[cur], url = `${SITE}/work/${p.id}`, btn = $('#ppShare'), lbl = btn.querySelector('span'); hit('Share', { project: p.id });
+  if (navigator.share && !fine) { try { await navigator.share({ title: `${p.name} | Roche CFF`, url }); } catch (e) {} return; }
+  try { await navigator.clipboard.writeText(url); } catch (e) { const t = document.createElement('textarea'); t.value = url; t.style.cssText = 'position:fixed;opacity:0'; pp.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+  lbl.textContent = 'Link copied';
+  btn.classList.add('is-done'); clearTimeout(btn._t); btn._t = setTimeout(() => { lbl.textContent = 'Share'; btn.classList.remove('is-done'); }, 2200);
+});
 $('#ppCover').addEventListener('click', e => openViewer(0, e.currentTarget));
 /* rooms */
 let chapIO = null;
@@ -766,13 +788,88 @@ addEventListener('popstate', () => {
 function route() { const h = location.hash.slice(1); if (h.startsWith('p-') && byId[h.slice(2)]) openProject(h.slice(2), null, null, { deep: true }); }
 route();
 
+/* ---------- compare slider (project pages) ---------- */
+function wireCmp(fig) {
+  const box = fig.querySelector('.cmp__box'), h = fig.querySelector('.cmp__h');
+  const set = v => { v = Math.max(0, Math.min(100, v)); box.style.setProperty('--x', v + '%'); h.setAttribute('aria-valuenow', Math.round(v)); };
+  let drag = false;
+  const at = e => { const r = box.getBoundingClientRect(); set((e.clientX - r.left) / r.width * 100); };
+  box.addEventListener('pointerdown', e => { drag = true; box.setPointerCapture(e.pointerId); box.classList.add('is-drag'); at(e); });
+  box.addEventListener('pointermove', e => { if (drag) at(e); });
+  box.addEventListener('pointerup', () => { drag = false; box.classList.remove('is-drag'); });
+  box.addEventListener('pointercancel', () => { drag = false; box.classList.remove('is-drag'); });
+  box.addEventListener('click', e => e.stopPropagation());
+  h.addEventListener('keydown', e => { const v = +h.getAttribute('aria-valuenow'), d = { ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100 }[e.key]; if (d !== undefined) { e.preventDefault(); set(v + d); } });
+  set(50);
+  if (!reduce) new IntersectionObserver((es, o) => { if (!es[0].isIntersecting) return; o.disconnect(); box.classList.add('is-intro'); set(82); setTimeout(() => set(18), 900); setTimeout(() => { set(50); setTimeout(() => box.classList.remove('is-intro'), 900); }, 1800); }, { root: pp, threshold: .6 }).observe(box);
+}
+
+/* ---------- how we work ---------- */
+{
+  const steps = $$('.proc__step'), pics = $$('#procFrame img'), capEl = $('#procCap'), line = $('#procLine'); let on = 0;
+  const show = i => { if (i === on) return; on = i; steps.forEach((s, j) => s.classList.toggle('on', j <= i)); pics.forEach((p, j) => p.classList.toggle('on', j === i)); capEl.textContent = pics[i].alt; line.style.transform = `scaleY(${(i + 1) / steps.length})`; };
+  line.style.transform = `scaleY(${1 / steps.length})`;
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) show(+e.target.dataset.i); }), { rootMargin: '-45% 0px -45% 0px' }); steps.forEach(st => io.observe(st));
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { pics.forEach(p => { p.loading = 'eager'; }); o.disconnect(); } }, { rootMargin: '600px 0px' }).observe($('#process'));
+}
+
+/* ---------- in the details ---------- */
+{
+  const row = $('#detRow');
+  $$('#detRow small[data-name]').forEach(el => { el.textContent = byId[el.dataset.name]?.name || ''; });
+  row.addEventListener('click', e => { const b = e.target.closest('.det__tile'); if (!b || row.dataset.dragged) return; hit('Open detail', { project: b.dataset.open }); openProject(b.dataset.open, null, { el: b.querySelector('img'), f: b.dataset.f }); });
+  const page = d => row.scrollBy({ left: d * row.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth' });
+  $('#detPrev').onclick = () => page(-1); $('#detNext').onclick = () => page(1);
+  const ends = () => { $('#detPrev').disabled = row.scrollLeft < 8; $('#detNext').disabled = row.scrollLeft > row.scrollWidth - row.clientWidth - 8; };
+  row.addEventListener('scroll', ends, { passive: true }); ends();
+  if (fine) { // drag to scroll with a mouse
+    let x0 = 0, s0 = 0, down = false;
+    row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; x0 = e.clientX; s0 = row.scrollLeft; delete row.dataset.dragged; });
+    addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - x0; if (Math.abs(dx) > 6) { row.dataset.dragged = '1'; row.classList.add('is-drag'); } if (row.dataset.dragged) row.scrollLeft = s0 - dx; });
+    addEventListener('pointerup', () => { if (!down) return; down = false; row.classList.remove('is-drag'); setTimeout(() => delete row.dataset.dragged, 0); });
+  }
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { row.classList.add('in'); o.disconnect(); } }, { threshold: .2 }).observe(row);
+}
+
+document.addEventListener('click', e => { const a = e.target.closest('[data-hit]'); if (a) hit(a.dataset.hit); });
+
+/* ---------- a note from Karim ---------- */
+if (KARIM_NOTE.trim()) { $('#karimNoteBody').innerHTML = KARIM_NOTE.trim().split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join(''); $('#karimNote').hidden = false; }
+
 /* ---------- form ---------- */
 const form = $('#form'), note = $('#formNote');
-form.addEventListener('submit', e => {
-  e.preventDefault(); let ok = true;
-  ['name', 'phone'].forEach(n => { const el = form.elements[n], bad = !el.value.trim(); el.setAttribute('aria-invalid', bad); if (bad) ok = false; });
-  const em = form.elements.email, badEm = !!em.value && !/^\S+@\S+\.\S+$/.test(em.value); em.setAttribute('aria-invalid', badEm); if (badEm) ok = false;
-  if (!ok) { note.textContent = 'Please add your name and phone number so we can reach you.'; form.querySelector('[aria-invalid="true"]').focus(); return; }
-  note.textContent = 'Thank you. This preview is not yet connected to the Roche inbox, so nothing was sent. Enquiries go live at launch.';
-});
+const gf = (() => {
+  const steps = $$('.gf__step', form), back = $('#gfBack'), next = $('#gfNext'), nl = next.querySelector('.gf__nl'), bar = $('#gfBar'), count = $('#gfCount'), sum = $('#gfSum');
+  let k = 0;
+  const pickTxt = n => { const i = form.querySelector(`input[name="${n}"]:checked`); return i ? i.nextElementSibling.textContent : ''; };
+  const val = n => (form.elements[n].value || '').trim();
+  const rows = () => [['Planning', pickTxt('type'), 0], ['Location', [pickTxt('area'), val('loc')].filter(Boolean).join(', '), 1], ['Stage', pickTxt('stage'), 1], ['Size', pickTxt('size'), 1], ['Start', pickTxt('when'), 2], ['Notes', val('msg'), 2]].filter(r => r[1]);
+  function go(n, dir) {
+    const from = k; k = Math.max(0, Math.min(steps.length - 1, n));
+    steps.forEach((s, i) => { s.classList.toggle('is-on', i === k); s.classList.remove('from-l', 'from-r'); });
+    if (from !== k) steps[k].classList.add((dir ?? k - from) > 0 ? 'from-r' : 'from-l');
+    bar.style.transform = `scaleX(${(k + 1) / steps.length})`; count.textContent = `Step ${k + 1} of ${steps.length}`;
+    back.hidden = k === 0; nl.textContent = k === steps.length - 1 ? (CONTACT.whatsapp ? 'Send on WhatsApp' : 'Send to Karim') : 'Next';
+    note.textContent = '';
+    if (k === steps.length - 1) sum.innerHTML = rows().length ? `<p class="gf__lbl">Your project</p><dl>${rows().map(r => `<div><dt>${r[0]}</dt><dd>${esc(r[1])}</dd><button type="button" data-go="${r[2]}">Edit</button></div>`).join('')}</dl>` : '';
+  }
+  sum.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { go(+b.dataset.go); steps[k].querySelector('input,textarea')?.focus({ preventScroll: true }); } });
+  back.addEventListener('click', () => go(k - 1));
+  steps[0].addEventListener('change', e => { if (e.target.name === 'type') setTimeout(() => k === 0 && go(1), 260); });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (k === 0 && !pickTxt('type')) { note.textContent = 'Pick the one that fits best.'; return; }
+    if (k < steps.length - 1) { go(k + 1); return; }
+    let ok = true;
+    ['name', 'phone'].forEach(n => { const el = form.elements[n], bad = !el.value.trim(); el.setAttribute('aria-invalid', bad); if (bad) ok = false; });
+    const em = form.elements.email, badEm = !!em.value && !/^\S+@\S+\.\S+$/.test(em.value); em.setAttribute('aria-invalid', badEm); if (badEm) ok = false;
+    if (!ok) { note.textContent = 'Please add your name and phone number so Karim can reach you.'; form.querySelector('[aria-invalid="true"]').focus(); return; }
+    const text = ["Hi Karim, I'd like to talk about a project.", '', ...rows().map(r => `${r[0]}: ${r[1]}`), '', `Name: ${val('name')}`, `Phone: ${val('phone')}`, val('email') ? `Email: ${val('email')}` : ''].filter((l, i, a) => l || a[i - 1]).join('\n');
+    hit('Enquiry', { type: form.querySelector('input[name="type"]:checked')?.value || '' });
+    if (CONTACT.whatsapp) { open(wa(text), '_blank', 'noopener'); note.textContent = 'Opening WhatsApp with your project details. Press send there and Karim will get back to you.'; return; }
+    note.textContent = 'Thank you. This preview is not yet connected to the Roche inbox, so nothing was sent. Enquiries go live at launch.';
+  });
+  go(0);
+  return { go };
+})();
 }
