@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="img/palm-hills-site-2.webp" imagesrcset="img/palm-hills-site-2-s.webp 900w, img/palm-hills-site-2.webp 967w" imagesizes="(max-width:900px) 300px, 100vw" fetchpriority="high">
+<link rel="preload" as="image" href="img/palm-hills-site-2.webp" imagesrcset="img/palm-hills-site-2-s.webp 900w, img/palm-hills-site-2-hd.webp 1920w" imagesizes="(max-width:900px) 300px, 100vw" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body class="is-loading">
@@ -314,6 +314,7 @@
     <button class="vw__nav vw__nav--p" id="vwPrev" aria-label="Previous photo">←</button>
     <button class="vw__nav vw__nav--n" id="vwNext" aria-label="Next photo">→</button>
     <div class="vw__thumbs" id="vwThumbs"></div>
+    <p class="vw__toast" id="vwToast" aria-live="polite"></p>
     <p class="vw__hint" id="vwHint">Pinch to zoom · swipe down to close</p>
   </div>
 </dialog>
