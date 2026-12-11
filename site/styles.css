@@ -691,13 +691,6 @@ h1,h2,h3,p,figure,blockquote{margin:0}
 /* flip hint on phones */
 .flip-hint{position:absolute;left:50%;top:44%;z-index:3;transform:translateX(-50%);padding:10px 16px;border-radius:99px;background:rgba(20,34,38,.85);color:var(--cream);font:600 13px var(--sans);white-space:nowrap;pointer-events:none;animation:rowin .5s var(--ease) both}
 .sp__main.is-hint .flip{opacity:1}
-/* desktop cursor */
-.cur{position:fixed;left:0;top:0;z-index:400;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;background:var(--cream);color:var(--teal-3);display:grid;place-content:center;justify-items:center;gap:3px;text-align:center;pointer-events:none;opacity:0;scale:.3;transition:opacity .25s var(--ease),scale .35s var(--ease);box-shadow:0 14px 30px -12px rgba(20,34,38,.5)}
-.cur.on{opacity:1;scale:1}
-.cur__t{font:700 13px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase}
-.cur__s{font:600 9.5px/1.2 var(--sans);letter-spacing:.04em;max-width:76px;color:var(--teal-soft)}
-.cur__s:empty{display:none}
-html.has-cur .sp__main,html.has-cur .pp__ph,html.has-cur .pp__cover img,html.has-cur .acard,html.has-cur .room,html.has-cur .pp__next,html.has-cur .vw__slide,html.has-cur .vw__next{cursor:none}
 @media (prefers-reduced-motion:reduce){.where .pin__in{transform:none}.vw__toast{display:none}.room{animation:none}}
 /* room cards live inside the photo grid: undo the grid's photo-button rules */
 .pp__grid .pp__rrow .room{grid-column:auto!important;aspect-ratio:auto!important;background:none;overflow:visible;cursor:pointer}

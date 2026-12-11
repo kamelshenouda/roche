@@ -766,27 +766,6 @@ addEventListener('popstate', () => {
 function route() { const h = location.hash.slice(1); if (h.startsWith('p-') && byId[h.slice(2)]) openProject(h.slice(2), null, null, { deep: true }); }
 route();
 
-/* ---------- desktop cursor that says what a click does ---------- */
-if (fine && !reduce) {
-  const cur = document.createElement('div'); cur.className = 'cur'; cur.setAttribute('aria-hidden', 'true'); cur.innerHTML = '<span class="cur__t"></span><span class="cur__s"></span>';
-  document.body.appendChild(cur);
-  const T = [['.vw__next', 'Next', ''], ['.vw__slide', () => vw.classList.contains('vw--zoom') ? 'Drag' : 'Zoom', () => vw.classList.contains('vw--zoom') ? '' : 'double-click'], ['.sp__main', 'Open', e => { const n = e.querySelectorAll('.flip i').length; return n > 1 ? `${n} photos · move to flip` : ''; }], ['.pp__ph, .pp__cover img', 'View', ''], ['.acard, .room, .pp__next', 'Open', ''], ['.seam__frame', 'Drag', ''], ['.film__frame', 'Film', '']];
-  let mx = -200, my = -200, x = -200, y = -200, raf = 0, on = false;
-  const loop = () => { x += (mx - x) * .22; y += (my - y) * .22; cur.style.transform = `translate3d(${x}px,${y}px,0)`; raf = Math.abs(mx - x) + Math.abs(my - y) > .3 ? requestAnimationFrame(loop) : 0; };
-  addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
-    mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(loop);
-    const host = pp.open ? pp : document.body; if (cur.parentNode !== host) host.appendChild(cur);
-    let hit = null; for (const t of T) { const el = e.target.closest && e.target.closest(t[0]); if (el) { hit = [t, el]; break; } }
-    if (hit && !e.target.closest('button:not(.sp__main):not(.pp__ph):not(.acard):not(.room):not(.pp__next):not(.vw__next), a')) {
-      const [t, el] = hit; const v = f => typeof f === 'function' ? f(el) : f;
-      cur.querySelector('.cur__t').textContent = v(t[1]); cur.querySelector('.cur__s').textContent = v(t[2]);
-      if (!on) { on = true; cur.classList.add('on'); document.documentElement.classList.add('has-cur'); }
-    } else if (on) { on = false; cur.classList.remove('on'); document.documentElement.classList.remove('has-cur'); }
-  }, { passive: true });
-  document.addEventListener('mouseleave', () => { on = false; cur.classList.remove('on'); document.documentElement.classList.remove('has-cur'); });
-}
-
 /* ---------- form ---------- */
 const form = $('#form'), note = $('#formNote');
 form.addEventListener('submit', e => {
